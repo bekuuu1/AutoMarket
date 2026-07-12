@@ -54,14 +54,31 @@ def search_listings(
     if body_type:    query = query.filter(Listing.body_type == body_type)
     if seller_id:    query = query.filter(Listing.seller_id == seller_id)
 
-    offset = (page - 1) * limit
     if sort_by == 'price' and sort_order == 'asc':
         query = query.order_by(Listing.price.asc())
     elif sort_by == 'price' and sort_order == 'desc':
         query = query.order_by(Listing.price.desc())
     else:
         query = query.order_by(Listing.created_at.desc())
+
+    offset = (page - 1) * limit
     return query.offset(offset).limit(limit).all()
+
+@router.get("/my", response_model=List[ListingOut])
+def my_listings(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return db.query(Listing).filter(
+        Listing.seller_id == current_user.id
+    ).order_by(Listing.created_at.desc()).all()
+
+@router.get("/id/{listing_id}", response_model=ListingOut)
+def get_listing_by_id(listing_id: UUID, db: Session = Depends(get_db)):
+    listing = db.query(Listing).filter(Listing.id == listing_id).first()
+    if not listing:
+        raise HTTPException(status_code=404, detail="Listing not found")
+    return listing
 
 @router.get("/{slug}", response_model=ListingOut)
 def get_listing(slug: str, db: Session = Depends(get_db)):
@@ -78,7 +95,6 @@ def create_listing(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
-    # Convert empty strings to None
     data_dict = data.dict()
     for key, value in data_dict.items():
         if value == "":
@@ -104,10 +120,15 @@ def update_listing(
     listing = db.query(Listing).filter(Listing.id == listing_id).first()
     if not listing:
         raise HTTPException(status_code=404, detail="Not found")
-    if listing.seller_id != current_user.id:
+    if str(listing.seller_id) != str(current_user.id):
         raise HTTPException(status_code=403, detail="Not your listing")
-    for field, value in data.dict(exclude_unset=True).items():
-        setattr(listing, field, value)
+
+    data_dict = data.dict(exclude_unset=True)
+    for key, value in data_dict.items():
+        if value == "":
+            data_dict[key] = None
+        setattr(listing, key, data_dict[key])
+
     db.commit()
     db.refresh(listing)
     return listing
@@ -121,7 +142,7 @@ def delete_listing(
     listing = db.query(Listing).filter(Listing.id == listing_id).first()
     if not listing:
         raise HTTPException(status_code=404, detail="Not found")
-    if listing.seller_id != current_user.id:
+    if str(listing.seller_id) != str(current_user.id):
         raise HTTPException(status_code=403, detail="Not your listing")
     listing.status = ListingStatus.expired
     db.commit()

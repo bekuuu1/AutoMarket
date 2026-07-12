@@ -7,6 +7,7 @@ import api from '../services/api'
 import toast from 'react-hot-toast'
 import Spinner from '../components/common/Spinner'
 
+
 export default function ListingPage() {
   const { slug } = useParams<{ slug: string }>()
   const navigate = useNavigate()
@@ -156,6 +157,34 @@ export default function ListingPage() {
             )}
           </div>
         </div>
+        {user?.id === listing.seller_id && (
+  <div className="bg-white border border-gray-200 rounded-xl p-5">
+    <h2 className="font-semibold text-gray-800 mb-3">Manage listing</h2>
+    <div className="flex flex-col gap-2">
+      <button
+        onClick={() => navigate(`/listing/${listing.slug}/edit/${listing.id}`)}
+        className="w-full py-2 border border-gray-200 rounded-lg text-sm hover:bg-gray-50"
+      >
+        ✏️ Edit listing
+      </button>
+      <button
+        onClick={async () => {
+          if (!confirm('Are you sure you want to delete this listing?')) return
+          try {
+            await listingsService.delete(listing.id)
+            toast.success('Listing deleted')
+            navigate('/')
+          } catch {
+            toast.error('Failed to delete')
+          }
+        }}
+        className="w-full py-2 border border-red-200 text-red-600 rounded-lg text-sm hover:bg-red-50"
+      >
+        🗑️ Delete listing
+      </button>
+    </div>
+  </div>
+)}
       </div>
     </div>
   )

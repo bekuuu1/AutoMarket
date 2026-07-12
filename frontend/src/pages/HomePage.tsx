@@ -5,78 +5,240 @@ import CarCard from '../components/common/CarCard'
 import Spinner from '../components/common/Spinner'
 import { useState } from 'react'
 
-const popularMakes = ['BMW', 'Mercedes', 'Toyota', 'Ford', 'Audi', 'Honda', 'Tesla', 'Volkswagen']
+const popularMakes = [
+  { name: 'BMW', emoji: '🇩🇪' },
+  { name: 'Mercedes', emoji: '⭐' },
+  { name: 'Toyota', emoji: '🇯🇵' },
+  { name: 'Ford', emoji: '🇺🇸' },
+  { name: 'Audi', emoji: '🔵' },
+  { name: 'Tesla', emoji: '⚡' },
+  { name: 'Honda', emoji: '🏎️' },
+  { name: 'Volkswagen', emoji: '🇩🇪' },
+  { name: 'Porsche', emoji: '🏁' },
+  { name: 'Lamborghini', emoji: '🐂' },
+]
+
+const stats = [
+  { value: '10K+', label: 'Listings' },
+  { value: '150+', label: 'Countries' },
+  { value: '50K+', label: 'Happy buyers' },
+  { value: '$2B+', label: 'In sales' },
+]
+
+const bodyTypes = [
+  { name: 'Sedan', icon: '🚗' },
+  { name: 'SUV', icon: '🚙' },
+  { name: 'Coupe', icon: '🏎️' },
+  { name: 'Truck', icon: '🛻' },
+  { name: 'Electric', icon: '⚡' },
+  { name: 'Convertible', icon: '🌞' },
+]
 
 export default function HomePage() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
+  const [activeTab, setActiveTab] = useState<'buy' | 'sell'>('buy')
 
   const { data: featured, isLoading } = useQuery({
     queryKey: ['listings', 'featured'],
-    queryFn: () => listingsService.search({ limit: 8, sort_by: 'created_at' }),
+    queryFn: () => listingsService.search({ limit: 8 }),
   })
 
   return (
-    <main>
-      {/* Hero */}
-      <section className="bg-gradient-to-br from-blue-700 to-blue-500 text-white py-20 px-4">
-        <div className="max-w-2xl mx-auto text-center">
-          <h1 className="text-4xl font-bold mb-3">Find your perfect car</h1>
-          <p className="text-blue-100 mb-8">Thousands of verified listings worldwide</p>
-          <div className="flex gap-2 bg-white rounded-xl p-2 shadow-lg">
-            <input
-              type="text"
-              placeholder="Search make, model, keyword..."
-              value={query}
-              onChange={e => setQuery(e.target.value)}
-              onKeyDown={e => e.key === 'Enter' && navigate(`/search?q=${encodeURIComponent(query)}`)}
-              className="flex-1 px-4 py-2 text-gray-800 focus:outline-none text-sm"
-            />
-            <button
-              onClick={() => navigate(`/search?q=${encodeURIComponent(query)}`)}
-              className="bg-blue-600 text-white px-6 py-2 rounded-lg text-sm font-medium hover:bg-blue-700"
-            >
-              Search
-            </button>
+    <div className="min-h-screen bg-gray-950 text-white">
+
+      {/* HERO */}
+      <section className="relative overflow-hidden">
+        {/* Gradient background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-gray-950 via-blue-950 to-gray-950" />
+        
+        {/* Animated grid */}
+        <div className="absolute inset-0 opacity-10"
+          style={{
+            backgroundImage: 'linear-gradient(rgba(59,130,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.3) 1px, transparent 1px)',
+            backgroundSize: '60px 60px'
+          }}
+        />
+
+        {/* Glow effects */}
+        <div className="absolute top-20 left-1/4 w-96 h-96 bg-blue-600 rounded-full opacity-10 blur-3xl" />
+        <div className="absolute bottom-10 right-1/4 w-64 h-64 bg-purple-600 rounded-full opacity-10 blur-3xl" />
+
+        <div className="relative max-w-5xl mx-auto px-4 pt-24 pb-32 text-center">
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 bg-blue-500/10 border border-blue-500/20 rounded-full px-4 py-1.5 text-blue-400 text-xs font-medium mb-8">
+            <span className="w-1.5 h-1.5 bg-blue-400 rounded-full animate-pulse" />
+            The future of car marketplace
+          </div>
+
+          <h1 className="text-5xl sm:text-7xl font-bold mb-6 leading-tight">
+            Find Your
+            <span className="block bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
+              Perfect Drive
+            </span>
+          </h1>
+
+          <p className="text-gray-400 text-lg mb-12 max-w-xl mx-auto">
+            The world's most advanced car marketplace. Buy and sell with confidence, anywhere on the planet.
+          </p>
+
+          {/* Search box */}
+          <div className="max-w-2xl mx-auto">
+            {/* Tabs */}
+            <div className="flex bg-white/5 border border-white/10 rounded-xl p-1 mb-3 w-fit mx-auto">
+              <button
+                onClick={() => setActiveTab('buy')}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'buy'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Buy a car
+              </button>
+              <button
+                onClick={() => setActiveTab('sell')}
+                className={`px-6 py-2 rounded-lg text-sm font-medium transition-all ${
+                  activeTab === 'sell'
+                    ? 'bg-blue-600 text-white'
+                    : 'text-gray-400 hover:text-white'
+                }`}
+              >
+                Sell a car
+              </button>
+            </div>
+
+            {activeTab === 'buy' ? (
+              <div className="flex gap-2 bg-white/5 border border-white/10 rounded-2xl p-2 backdrop-blur-sm">
+                <input
+                  type="text"
+                  placeholder="Search make, model, keyword..."
+                  value={query}
+                  onChange={e => setQuery(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && navigate(`/search?q=${encodeURIComponent(query)}`)}
+                  className="flex-1 px-4 py-3 bg-transparent text-white placeholder-gray-500 focus:outline-none text-sm"
+                />
+                <button
+                  onClick={() => navigate(`/search?q=${encodeURIComponent(query)}`)}
+                  className="bg-blue-600 hover:bg-blue-500 text-white px-6 py-3 rounded-xl text-sm font-medium transition-colors"
+                >
+                  Search →
+                </button>
+              </div>
+            ) : (
+              <div className="bg-white/5 border border-white/10 rounded-2xl p-6 text-center backdrop-blur-sm">
+                <p className="text-gray-300 text-sm mb-4">List your car and reach millions of buyers worldwide</p>
+                <button
+                  onClick={() => navigate('/sell')}
+                  className="bg-blue-600 hover:bg-blue-500 text-white px-8 py-3 rounded-xl text-sm font-medium transition-colors"
+                >
+                  + List your car for free
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Browse by make */}
-      <section className="max-w-7xl mx-auto px-4 py-12">
-        <h2 className="text-lg font-semibold mb-4">Browse by make</h2>
-        <div className="flex flex-wrap gap-2">
-          {popularMakes.map(make => (
+      {/* STATS */}
+      <section className="border-y border-white/5 bg-white/2">
+        <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-2 sm:grid-cols-4 gap-6">
+          {stats.map(s => (
+            <div key={s.label} className="text-center">
+              <p className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                {s.value}
+              </p>
+              <p className="text-gray-500 text-sm mt-1">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* BROWSE BY TYPE */}
+      <section className="max-w-5xl mx-auto px-4 py-16">
+        <div className="flex items-center justify-between mb-8">
+          <h2 className="text-xl font-semibold text-white">Browse by type</h2>
+          <button
+            onClick={() => navigate('/search')}
+            className="text-blue-400 text-sm hover:text-blue-300"
+          >
+            View all →
+          </button>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3">
+          {bodyTypes.map(b => (
             <button
-              key={make}
-              onClick={() => navigate(`/search?make=${make}`)}
-              className="px-4 py-2 border border-gray-200 rounded-lg text-sm hover:border-blue-400 hover:text-blue-600 transition-colors"
+              key={b.name}
+              onClick={() => navigate(`/search?body_type=${b.name.toLowerCase()}`)}
+              className="group bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-2xl p-4 text-center transition-all"
             >
-              {make}
+              <div className="text-3xl mb-2">{b.icon}</div>
+              <p className="text-xs text-gray-400 group-hover:text-blue-400 font-medium">{b.name}</p>
             </button>
           ))}
         </div>
       </section>
 
-      {/* Latest listings */}
-      <section className="max-w-7xl mx-auto px-4 pb-16">
-        <h2 className="text-lg font-semibold mb-4">Latest listings</h2>
+      {/* BROWSE BY MAKE */}
+      <section className="max-w-5xl mx-auto px-4 pb-16">
+        <h2 className="text-xl font-semibold text-white mb-6">Popular brands</h2>
+        <div className="flex flex-wrap gap-2">
+          {popularMakes.map(m => (
+            <button
+              key={m.name}
+              onClick={() => navigate(`/search?make=${m.name}`)}
+              className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-xl text-sm text-gray-300 hover:text-white transition-all"
+            >
+              <span>{m.emoji}</span> {m.name}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* LATEST LISTINGS */}
+      <section className="max-w-5xl mx-auto px-4 pb-20">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="text-xl font-semibold text-white">Latest listings</h2>
+            <p className="text-gray-500 text-sm mt-1">Fresh cars added daily</p>
+          </div>
+          <button
+            onClick={() => navigate('/search')}
+            className="text-blue-400 text-sm hover:text-blue-300"
+          >
+            View all →
+          </button>
+        </div>
+
         {isLoading ? (
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-            {featured?.map((l: any) => <CarCard key={l.id} listing={l} />)}
+            {featured?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
           </div>
         )}
-        <div className="text-center mt-8">
+      </section>
+
+      {/* CTA BANNER */}
+      <section className="max-w-5xl mx-auto px-4 pb-20">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-600 to-purple-600 p-10 text-center">
+          <div className="absolute inset-0 opacity-20"
+            style={{
+              backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
+              backgroundSize: '30px 30px'
+            }}
+          />
+          <h2 className="relative text-3xl font-bold text-white mb-3">Ready to sell your car?</h2>
+          <p className="relative text-blue-100 mb-6">List for free and reach buyers worldwide in minutes</p>
           <button
-            onClick={() => navigate('/search')}
-            className="px-6 py-2.5 border border-gray-300 rounded-lg text-sm hover:bg-gray-50"
+            onClick={() => navigate('/sell')}
+            className="relative bg-white text-blue-600 px-8 py-3 rounded-xl font-semibold hover:bg-blue-50 transition-colors"
           >
-            View all listings →
+            List your car free →
           </button>
         </div>
       </section>
-    </main>
+
+    </div>
   )
 }
