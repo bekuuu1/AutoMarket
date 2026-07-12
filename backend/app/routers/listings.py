@@ -28,6 +28,7 @@ def search_listings(
     body_type: Optional[str] = None,
     seller_id: Optional[str] = None,
     sort_by: Optional[str] = None,
+    sort_order: Optional[str] = "desc",
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=20, le=100),
     db: Session = Depends(get_db)
@@ -54,7 +55,13 @@ def search_listings(
     if seller_id:    query = query.filter(Listing.seller_id == seller_id)
 
     offset = (page - 1) * limit
-    return query.order_by(Listing.created_at.desc()).offset(offset).limit(limit).all()
+    if sort_by == 'price' and sort_order == 'asc':
+        query = query.order_by(Listing.price.asc())
+    elif sort_by == 'price' and sort_order == 'desc':
+        query = query.order_by(Listing.price.desc())
+    else:
+        query = query.order_by(Listing.created_at.desc())
+    return query.offset(offset).limit(limit).all()
 
 @router.get("/{slug}", response_model=ListingOut)
 def get_listing(slug: str, db: Session = Depends(get_db)):
