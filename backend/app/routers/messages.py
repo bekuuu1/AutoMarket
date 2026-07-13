@@ -10,7 +10,6 @@ from app.schemas.message import MessageCreate, MessageOut
 from app.utils.auth import get_current_user
 
 router = APIRouter()
-
 @router.get("/", response_model=List[MessageOut])
 def get_my_messages(
     current_user: User = Depends(get_current_user),
