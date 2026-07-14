@@ -37,8 +37,6 @@ const schema = z.object({
 
   description: z.string().optional(),
 })
-
-
 type Form = z.infer<typeof schema>
 
 
@@ -153,11 +151,7 @@ export default function EditListingPage() {
 
 
   }, [listing, reset])
-
-
-
-
-
+  
   const onDrop = useCallback(
     (files: File[]) => {
 

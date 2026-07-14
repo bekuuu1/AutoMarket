@@ -6,16 +6,92 @@ import Spinner from '../components/common/Spinner'
 import { useState } from 'react'
 
 const popularMakes = [
-  { name: 'BMW', emoji: '🇩🇪' },
-  { name: 'Mercedes', emoji: '⭐' },
-  { name: 'Toyota', emoji: '🇯🇵' },
-  { name: 'Ford', emoji: '🇺🇸' },
-  { name: 'Audi', emoji: '🔵' },
-  { name: 'Tesla', emoji: '⚡' },
-  { name: 'Honda', emoji: '🏎️' },
-  { name: 'Volkswagen', emoji: '🇩🇪' },
-  { name: 'Porsche', emoji: '🏁' },
-  { name: 'Lamborghini', emoji: '🐂' },
+  {
+    name: 'BMW',
+    logo: (
+      <svg viewBox="0 0 100 100" className="w-10 h-10">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <circle cx="50" cy="50" r="35" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+        <path d="M50,2 L50,98" stroke="currentColor" strokeWidth="2"/>
+        <path d="M2,50 L98,50" stroke="currentColor" strokeWidth="2"/>
+        <path d="M50,15 Q35,15 35,50 L50,50 Z" fill="currentColor" opacity="0.8"/>
+        <path d="M50,50 Q65,50 65,15 L50,15 Z" fill="currentColor" opacity="0.3"/>
+        <path d="M50,85 Q65,85 65,50 L50,50 Z" fill="currentColor" opacity="0.8"/>
+        <path d="M50,50 Q35,50 35,85 L50,85 Z" fill="currentColor" opacity="0.3"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Mercedes',
+    logo: (
+      <svg viewBox="0 0 100 100" className="w-10 h-10">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <path d="M50,4 L50,50 L88,73" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/>
+        <path d="M50,50 L12,73" stroke="currentColor" strokeWidth="3" fill="none" strokeLinecap="round"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Toyota',
+    logo: (
+      <svg viewBox="0 0 100 60" className="w-14 h-8">
+        <ellipse cx="50" cy="30" rx="30" ry="18" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <ellipse cx="50" cy="30" rx="13" ry="18" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <ellipse cx="50" cy="12" rx="20" ry="8" fill="none" stroke="currentColor" strokeWidth="3"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Ford',
+    logo: (
+      <svg viewBox="0 0 120 60" className="w-14 h-8">
+        <ellipse cx="60" cy="30" rx="56" ry="26" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <text x="60" y="37" textAnchor="middle" fontSize="22" fontStyle="italic" fontWeight="bold" fill="currentColor" fontFamily="serif">Ford</text>
+      </svg>
+    )
+  },
+  {
+    name: 'Audi',
+    logo: (
+      <svg viewBox="0 0 140 50" className="w-16 h-8">
+        <circle cx="25" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <circle cx="55" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <circle cx="85" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <circle cx="115" cy="25" r="20" fill="none" stroke="currentColor" strokeWidth="3"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Tesla',
+    logo: (
+      <svg viewBox="0 0 100 100" className="w-10 h-10">
+        <path d="M50,15 Q20,15 10,25 Q30,25 50,20 Q70,25 90,25 Q80,15 50,15 Z" fill="currentColor"/>
+        <path d="M50,20 L50,90" stroke="currentColor" strokeWidth="6" strokeLinecap="round"/>
+        <path d="M35,20 L50,20 L65,20" stroke="currentColor" strokeWidth="4" fill="none"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Honda',
+    logo: (
+      <svg viewBox="0 0 100 100" className="w-10 h-10">
+        <rect x="10" y="10" width="80" height="80" rx="8" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <path d="M25,70 L25,30 L40,30 L40,47 L60,47 L60,30 L75,30 L75,70 L60,70 L60,53 L40,53 L40,70 Z" fill="currentColor"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Porsche',
+    logo: (
+      <svg viewBox="0 0 100 100" className="w-10 h-10">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" strokeWidth="3"/>
+        <path d="M50,4 L50,96" stroke="currentColor" strokeWidth="2"/>
+        <path d="M4,50 L96,50" stroke="currentColor" strokeWidth="2"/>
+        <path d="M50,4 L50,50 L20,30 Z" fill="currentColor" opacity="0.6"/>
+        <path d="M50,50 L80,30 L50,4 Z" fill="currentColor" opacity="0.3"/>
+      </svg>
+    )
+  },
 ]
 
 const stats = [
@@ -26,12 +102,60 @@ const stats = [
 ]
 
 const bodyTypes = [
-  { name: 'Sedan', icon: '🚗' },
-  { name: 'SUV', icon: '🚙' },
-  { name: 'Coupe', icon: '🏎️' },
-  { name: 'Truck', icon: '🛻' },
-  { name: 'Electric', icon: '⚡' },
-  { name: 'Convertible', icon: '🌞' },
+  {
+    name: 'Sedan',
+    slug: 'sedan',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,22 Q8,18 12,18 L28,18 Q32,10 38,8 L62,8 Q70,8 74,14 L88,18 Q92,18 92,22 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z"/>
+      </svg>
+    )
+  },
+  {
+    name: 'SUV',
+    slug: 'suv',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,20 Q8,16 12,16 L22,16 L26,8 L74,8 L80,16 L88,16 Q92,16 92,20 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Coupe',
+    slug: 'coupe',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,23 Q8,19 12,19 L24,19 Q30,10 45,8 L68,8 Q76,8 80,14 L88,19 Q92,19 92,23 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Truck',
+    slug: 'truck',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,18 L12,18 L12,12 L50,12 L50,18 L88,18 Q92,18 92,22 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Electric',
+    slug: 'electric',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,22 Q8,18 12,18 L30,18 Q34,10 42,8 L64,8 Q72,8 76,14 L88,18 Q92,18 92,22 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z M46,20 L50,12 L54,20 L51,20 L51,26 L49,26 L49,20 Z"/>
+      </svg>
+    )
+  },
+  {
+    name: 'Convertible',
+    slug: 'convertible',
+    svg: (
+      <svg viewBox="0 0 100 40" className="w-20 h-10 fill-current">
+        <path d="M8,28 L8,22 Q8,18 12,18 L26,18 Q32,14 42,12 L64,12 Q72,12 76,18 L88,18 Q92,18 92,22 L92,28 Q92,30 90,30 L84,30 Q84,24 78,24 Q72,24 72,30 L28,30 Q28,24 22,24 Q16,24 16,30 L10,30 Q8,30 8,28 Z"/>
+      </svg>
+    )
+  },
 ]
 
 export default function HomePage() {
@@ -158,10 +282,7 @@ export default function HomePage() {
       <section className="max-w-5xl mx-auto px-4 py-16">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-xl font-semibold text-white">Browse by type</h2>
-          <button
-            onClick={() => navigate('/search')}
-            className="text-blue-400 text-sm hover:text-blue-300"
-          >
+          <button onClick={() => navigate('/search')} className="text-blue-400 text-sm hover:text-blue-300 transition-colors">
             View all →
           </button>
         </div>
@@ -169,27 +290,33 @@ export default function HomePage() {
           {bodyTypes.map(b => (
             <button
               key={b.name}
-              onClick={() => navigate(`/search?body_type=${b.name.toLowerCase()}`)}
-              className="group bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-2xl p-4 text-center transition-all"
+              onClick={() => navigate(`/search?body_type=${b.slug}`)}
+              className="group bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-2xl p-4 flex flex-col items-center gap-3 transition-all"
             >
-              <div className="text-3xl mb-2">{b.icon}</div>
-              <p className="text-xs text-gray-400 group-hover:text-blue-400 font-medium">{b.name}</p>
+              <div className="text-gray-400 group-hover:text-blue-400 transition-colors">
+                {b.svg}
+              </div>
+              <p className="text-xs text-gray-400 group-hover:text-blue-400 font-medium transition-colors">{b.name}</p>
             </button>
           ))}
         </div>
       </section>
 
+
       {/* BROWSE BY MAKE */}
       <section className="max-w-5xl mx-auto px-4 pb-16">
         <h2 className="text-xl font-semibold text-white mb-6">Popular brands</h2>
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-4 sm:grid-cols-8 gap-3">
           {popularMakes.map(m => (
             <button
               key={m.name}
               onClick={() => navigate(`/search?make=${m.name}`)}
-              className="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-xl text-sm text-gray-300 hover:text-white transition-all"
+              className="group flex flex-col items-center gap-2 p-3 bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/40 rounded-2xl transition-all"
             >
-              <span>{m.emoji}</span> {m.name}
+              <div className="text-gray-400 group-hover:text-blue-400 transition-colors">
+                {m.logo}
+              </div>
+              <p className="text-xs text-gray-500 group-hover:text-blue-400 transition-colors font-medium">{m.name}</p>
             </button>
           ))}
         </div>

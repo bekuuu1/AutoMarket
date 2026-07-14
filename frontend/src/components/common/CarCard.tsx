@@ -1,4 +1,7 @@
 import { Link } from 'react-router-dom'
+import { useAuthStore } from '../../store/authStore'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import api from '../../services/api'
 
 interface Listing {
   id: string
@@ -19,14 +22,29 @@ interface Listing {
 }
 
 export default function CarCard({ listing, dark = false }: { listing: Listing, dark?: boolean }) {
+  const user = useAuthStore(s => s.user)
+  const qc = useQueryClient()
   const photo = listing.photo_urls?.[0]
+
+  const { data: savedIds } = useQuery({
+    queryKey: ['saved'],
+    queryFn: () => api.get('/saved').then(r => r.data),
+    enabled: !!user,
+  })
+
+  const isSaved = savedIds?.includes(listing.id)
+
+  const toggleSave = useMutation({
+    mutationFn: () => api.post(`/saved/${listing.id}`).then(r => r.data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['saved'] }),
+  })
 
   return (
     <Link
       to={`/listing/${listing.slug}`}
-      className={`rounded-2xl overflow-hidden transition-all block group ${
+      className={`rounded-2xl overflow-hidden transition-all block group relative ${
         dark
-          ? 'bg-white/5 border border-white/10 hover:border-blue-500/40 hover:bg-white/8'
+          ? 'bg-white/5 border border-white/10 hover:border-blue-500/40'
           : 'bg-white border border-gray-200 hover:border-gray-400 hover:shadow-sm'
       }`}
     >
@@ -40,10 +58,26 @@ export default function CarCard({ listing, dark = false }: { listing: Listing, d
         ) : (
           <div className="w-full h-full flex items-center justify-center text-gray-600 text-4xl">🚗</div>
         )}
+
+        {/* Featured badge */}
         {listing.is_featured && (
-          <span className="absolute top-2 right-2 z-20 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
+          <span className="absolute top-2 left-2 z-20 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30">
             Featured
           </span>
+        )}
+
+        {/* Save button */}
+        {user && (
+          <button
+            onClick={e => {
+              e.preventDefault()
+              e.stopPropagation()
+              toggleSave.mutate()
+            }}
+            className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-black/50 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-black/70 hover:scale-110"
+          >
+            {isSaved ? '❤️' : '🤍'}
+          </button>
         )}
       </div>
 

@@ -2,6 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { useAuthStore } from '../../store/authStore'
 import toast from 'react-hot-toast'
+import { useQuery } from '@tanstack/react-query'
+import api from '../../services/api'
 
 export default function Navbar() {
   const { user, logout } = useAuthStore()
@@ -9,6 +11,16 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const { data: messages } = useQuery({
+  queryKey: ['messages'],
+  queryFn: () => api.get('/messages').then(r => r.data),
+  refetchInterval: 10000,
+    enabled: !!user,
+  })
+
+  const unreadCount = messages?.filter((m: any) =>
+    m.receiver_id === user?.id && !m.is_read
+  ).length ?? 0
 
   function handleLogout() {
     logout()
@@ -62,7 +74,18 @@ export default function Navbar() {
           <div className="ml-auto hidden md:flex items-center gap-2">
             {user ? (
               <>
-                <Link to="/inbox" className="text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors">Inbox</Link>
+                {/* Desktop inbox link */}
+                <Link to="/inbox" className="relative text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors">
+                  Inbox
+                  {unreadCount > 0 && (
+                    <span className="absolute -top-1 -right-1 bg-blue-600 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
+                <Link to="/my-listings" className="text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors">
+                  My listings
+                </Link>
                 <Link to={`/profile/${user.id}`} className="text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors">
                   {user.full_name.split(' ')[0]}
                 </Link>
@@ -115,7 +138,17 @@ export default function Navbar() {
                 </div>
                 <Link to="/" onClick={() => setMenuOpen(false)} className="text-gray-300 hover:text-white text-lg py-2 transition-colors">🏠 Home</Link>
                 <Link to="/search" onClick={() => setMenuOpen(false)} className="text-gray-300 hover:text-white text-lg py-2 transition-colors">🔍 Browse cars</Link>
-                <Link to="/inbox" onClick={() => setMenuOpen(false)} className="text-gray-300 hover:text-white text-lg py-2 transition-colors">💬 Inbox</Link>
+                <Link to="/inbox" onClick={() => setMenuOpen(false)} className="relative flex items-center gap-2 text-gray-300 hover:text-white text-lg py-2 transition-colors">
+                  💬 Inbox
+                  {unreadCount > 0 && (
+                    <span className="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full">
+                      {unreadCount}
+                    </span>
+                  )}
+                </Link>
+                <Link to="/my-listings" className="text-sm text-gray-400 hover:text-white px-3 py-1.5 transition-colors">
+                  My listings
+                </Link>
                 <Link to={`/profile/${user.id}`} onClick={() => setMenuOpen(false)} className="text-gray-300 hover:text-white text-lg py-2 transition-colors">👤 Profile</Link>
                 <Link to="/sell" onClick={() => setMenuOpen(false)} className="bg-blue-600 text-white text-center py-3 rounded-xl font-medium mt-2">+ List a car</Link>
                 <button onClick={handleLogout} className="text-gray-500 hover:text-red-400 text-sm mt-4 transition-colors">Log out</button>

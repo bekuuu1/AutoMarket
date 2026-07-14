@@ -10,6 +10,8 @@ import InboxPage from './pages/InboxPage'
 import ProfilePage from './pages/ProfilePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import MyListingsPage from './pages/MyListingsPage'
+
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const user = useAuthStore(s => s.user)
@@ -30,6 +32,8 @@ export default function App() {
         <Route path="/sell"                       element={<ProtectedRoute><CreateListingPage /></ProtectedRoute>} />
         <Route path="/inbox"                      element={<ProtectedRoute><InboxPage /></ProtectedRoute>} />
         <Route path="/profile/:id"                element={<ProfilePage />} />
+        <Route path="/my-listings" element={<ProtectedRoute><MyListingsPage /></ProtectedRoute>} />
+
       </Routes>
     </div>
   )
