@@ -79,7 +79,7 @@ export default function ListingPage() {
     <div className="min-h-screen bg-gray-950 text-white">
 
       {/* Hero photo */}
-      <div className="relative h-[50vh] bg-gray-900 overflow-hidden">
+      <div className="relative h-[40vh] md:h-[50vh] bg-gray-900 overflow-hidden">
         {listing.photo_urls?.length > 0 ? (
           <>
             <img src={listing.photo_urls[activePhoto]} alt=""

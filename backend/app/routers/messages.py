@@ -10,7 +10,7 @@ from app.schemas.message import MessageCreate, MessageOut
 from app.utils.auth import get_current_user
 
 router = APIRouter()
-@router.get("/", response_model=List[MessageOut])
+@router.get("", response_model=List[MessageOut])
 def get_my_messages(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -20,7 +20,7 @@ def get_my_messages(
             Message.receiver_id == current_user.id)
     ).order_by(Message.created_at.desc()).all()
 
-@router.post("/", response_model=MessageOut)
+@router.post("", response_model=MessageOut)
 def send_message(
     data: MessageCreate,
     current_user: User = Depends(get_current_user),

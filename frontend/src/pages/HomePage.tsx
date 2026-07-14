@@ -71,7 +71,7 @@ export default function HomePage() {
             The future of car marketplace
           </div>
 
-          <h1 className="text-5xl sm:text-7xl font-bold mb-6 leading-tight">
+          <h1 className="text-4xl sm:text-7xl font-bold mb-6 leading-tight">
             Find Your
             <span className="block bg-gradient-to-r from-blue-400 via-purple-400 to-blue-400 bg-clip-text text-transparent">
               Perfect Drive
@@ -213,7 +213,7 @@ export default function HomePage() {
         {isLoading ? (
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {featured?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
           </div>
         )}
