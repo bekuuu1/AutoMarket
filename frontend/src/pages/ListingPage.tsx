@@ -6,6 +6,8 @@ import { useAuthStore } from '../store/authStore'
 import api from '../services/api'
 import toast from 'react-hot-toast'
 import Spinner from '../components/common/Spinner'
+import { useTheme } from '../hooks/useTheme'
+
 
 export default function ListingPage() {
   const { slug }    = useParams<{ slug: string }>()
@@ -14,6 +16,7 @@ export default function ListingPage() {
   const [activePhoto, setActivePhoto] = useState(0)
   const [message, setMessage]         = useState('')
   const [sending, setSending]         = useState(false)
+   const { isDark, bg, text } = useTheme()
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', slug],
@@ -76,7 +79,7 @@ export default function ListingPage() {
   const isOwner = user?.id === listing.seller_id
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
 
       {/* Hero photo */}
       <div className="relative h-[40vh] md:h-[50vh] bg-gray-900 overflow-hidden">

@@ -4,12 +4,14 @@ import { useAuthStore } from '../../store/authStore'
 import toast from 'react-hot-toast'
 import { useQuery } from '@tanstack/react-query'
 import api from '../../services/api'
+import { useThemeStore } from '../../store/themeStore'
 
 export default function Navbar() {
   const { user, logout } = useAuthStore()
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
+  const { isDark, toggle } = useThemeStore()
   const [query, setQuery] = useState('')
   const { data: messages } = useQuery({
   queryKey: ['messages'],
@@ -39,7 +41,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="bg-gray-950/90 backdrop-blur-md border-b border-white/10 sticky top-0 z-50">
+    <nav className="bg-white/80 dark:bg-gray-950/90 backdrop-blur-md border-b border-gray-200 dark:border-white/10 sticky top-0 z-50 transition-colors duration-300">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center gap-3">
 
           {/* Logo */}
@@ -91,11 +93,27 @@ export default function Navbar() {
                 </Link>
                 <button onClick={handleLogout} className="text-sm text-gray-500 hover:text-gray-300 px-3 py-1.5 transition-colors">Log out</button>
                 <Link to="/sell" className="text-sm bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg transition-colors font-medium">+ Sell</Link>
+              {/* Theme toggle — desktop */}
+                <button
+                  onClick={toggle}
+                  className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
+                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {isDark ? '☀️' : '🌙'}
+                </button>
               </>
             ) : (
               <>
                 <Link to="/login" className="text-sm text-gray-400 hover:text-white px-3 py-1.5 border border-white/10 rounded-lg transition-colors">Sign in</Link>
                 <Link to="/sell" className="text-sm bg-blue-600 hover:bg-blue-500 text-white px-4 py-1.5 rounded-lg transition-colors font-medium">+ Sell</Link>
+                {/* Theme toggle — desktop */}
+                <button
+                  onClick={toggle}
+                  className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
+                  title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                >
+                  {isDark ? '☀️' : '🌙'}
+                </button>
               </>
             )}
           </div>
@@ -111,16 +129,14 @@ export default function Navbar() {
 
         {/* Mobile search bar */}
         {searchOpen && (
-          <div className="md:hidden px-4 pb-3 flex gap-2">
-            <input
+        <div className="md:hidden px-4 pb-3 flex gap-2 bg-white dark:bg-transparent">            <input 
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && handleSearch()}
               placeholder="Search make, model..."
               autoFocus
-              className="flex-1 px-3 py-2 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-500 focus:outline-none focus:border-blue-500/50"
-            />
+className="flex-1 px-3 py-2 bg-gray-100 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl text-gray-900 dark:text-white text-sm placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:border-blue-500/50"            />
             <button onClick={handleSearch} className="bg-blue-600 text-white px-4 py-2 rounded-xl text-sm">Go</button>
           </div>
         )}
@@ -128,8 +144,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden fixed inset-0 z-40 bg-gray-950/95 backdrop-blur-md pt-14">
-          <div className="px-6 py-8 flex flex-col gap-4">
+        <div className="md:hidden fixed inset-0 z-40 bg-white/95 dark:bg-gray-950/95 backdrop-blur-md pt-14 transition-colors duration-300">            <div className="px-6 py-8 flex flex-col gap-4">
             {user ? (
               <>
                 <div className="pb-4 border-b border-white/10">
@@ -152,6 +167,12 @@ export default function Navbar() {
                 <Link to={`/profile/${user.id}`} onClick={() => setMenuOpen(false)} className="text-gray-300 hover:text-white text-lg py-2 transition-colors">👤 Profile</Link>
                 <Link to="/sell" onClick={() => setMenuOpen(false)} className="bg-blue-600 text-white text-center py-3 rounded-xl font-medium mt-2">+ List a car</Link>
                 <button onClick={handleLogout} className="text-gray-500 hover:text-red-400 text-sm mt-4 transition-colors">Log out</button>
+                  <button
+                  onClick={toggle}
+                  className="flex items-center gap-3 text-gray-300 hover:text-white text-lg py-2 transition-colors"
+                >
+                  {isDark ? '☀️ Light mode' : '🌙 Dark mode'}
+                </button>
               </>
             ) : (
               <>
@@ -161,6 +182,12 @@ export default function Navbar() {
                   <Link to="/login" onClick={() => setMenuOpen(false)} className="border border-white/20 text-white text-center py-3 rounded-xl font-medium">Sign in</Link>
                   <Link to="/sell" onClick={() => setMenuOpen(false)} className="bg-blue-600 text-white text-center py-3 rounded-xl font-medium">+ Sell a car</Link>
                 </div>
+                <button
+                    onClick={toggle}
+                    className="flex items-center gap-3 text-gray-300 hover:text-white text-lg py-2 transition-colors"
+                  >
+                    {isDark ? '☀️ Light mode' : '🌙 Dark mode'}
+                  </button>
               </>
             )}
           </div>

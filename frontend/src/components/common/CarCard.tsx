@@ -43,10 +43,10 @@ export default function CarCard({ listing, dark = false }: { listing: Listing, d
     <Link
       to={`/listing/${listing.slug}`}
       className={`rounded-2xl overflow-hidden transition-all block group relative ${
-        dark
-          ? 'bg-white/5 border border-white/10 hover:border-blue-500/40'
-          : 'bg-white border border-gray-200 hover:border-gray-400 hover:shadow-sm'
-      }`}
+      dark
+        ? 'bg-white/5 border border-white/10 hover:border-blue-500/40'
+        : 'bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 hover:border-gray-400 dark:hover:border-blue-500/40 hover:shadow-sm'
+    }`}
     >
       {/* Photo */}
       <div className="relative h-44 bg-gray-800 overflow-hidden">
@@ -83,10 +83,10 @@ export default function CarCard({ listing, dark = false }: { listing: Listing, d
 
       {/* Info */}
       <div className="p-3">
-        <p className={`font-medium text-sm truncate ${dark ? 'text-white' : 'text-gray-900'}`}>
+        <p className={`font-medium text-sm truncate ${dark ? 'text-white' : 'text-gray-900 dark:text-white'}`}>
           {listing.title}
         </p>
-        <p className={`text-xs mt-0.5 ${dark ? 'text-gray-500' : 'text-gray-400'}`}>
+        <p className={`text-xs mt-0.5 ${dark ? 'text-gray-500' : 'text-gray-400 dark:text-gray-500'}`}>
           {listing.year} · {listing.transmission ?? '—'} · {listing.fuel_type ?? '—'}
         </p>
         <p className="text-blue-400 font-semibold mt-2">

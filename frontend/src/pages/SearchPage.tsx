@@ -4,6 +4,8 @@ import { listingsService } from '../services/listings'
 import CarCard from '../components/common/CarCard'
 import Spinner from '../components/common/Spinner'
 import { useState, useEffect } from 'react'
+import { useTheme } from '../hooks/useTheme'
+
 
 const fuelTypes     = ['petrol', 'diesel', 'electric', 'hybrid']
 const transmissions = ['automatic', 'manual']
@@ -11,6 +13,7 @@ const bodyTypes     = ['sedan', 'suv', 'coupe', 'hatchback', 'convertible', 'wag
 
 export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { isDark, bg, card, text, subtext } = useTheme()
 
   const [filters, setFilters] = useState<Record<string, string>>({
     q:            searchParams.get('q')            ?? '',
@@ -75,7 +78,7 @@ export default function SearchPage() {
   const activeCount = Object.values(filters).filter(v => v !== '').length
 
   return (
-    <div className="min-h-screen bg-gray-950 text-white">
+  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
 
       {/* Top search bar */}
       <div className="border-b border-white/10 bg-gray-900/50 backdrop-blur-md sticky top-14 z-40">
