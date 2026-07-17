@@ -247,6 +247,8 @@ export default function HomePage() {
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {(Array.isArray(featured) ? featured : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
+            
             {featured?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
           </div>
         )}

@@ -70,6 +70,7 @@ export default function MyListingsPage() {
 
         {/* My listings */}
         <div className="mb-10">
+          
           <h2 className="text-lg font-semibold text-white mb-4">Active listings</h2>
           {isLoading ? (
             <div className="flex justify-center py-10"><Spinner /></div>

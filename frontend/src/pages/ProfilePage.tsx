@@ -132,6 +132,7 @@ export default function ProfilePage() {
 
         {/* Listings */}
         <div className="mb-16">
+          {(Array.isArray(listings) ? listings : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-semibold text-white">
               {isOwnProfile ? 'My listings' : `${user.full_name.split(' ')[0]}'s listings`}

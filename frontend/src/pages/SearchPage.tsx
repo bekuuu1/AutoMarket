@@ -373,6 +373,7 @@ export default function SearchPage() {
 
         {/* Results */}
         <div className="flex-1 min-w-0">
+          {(Array.isArray(data) ? data : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
 
           {/* Header */}
           <div className="flex items-center justify-between mb-4">
