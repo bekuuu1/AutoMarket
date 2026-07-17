@@ -132,10 +132,9 @@ export default function ProfilePage() {
 
         {/* Listings */}
         <div className="mb-16">
-          {(Array.isArray(listings) ? listings : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
           <div className="flex items-center justify-between mb-6">
             <h2 className="text-lg font-semibold text-white">
-              {isOwnProfile ? 'My listings' : `${user.full_name.split(' ')[0]}'s listings`}
+              {isOwnProfile ? 'My listings' : `${user.full_name?.split(' ')[0] ?? 'User'}'s listings`}
             </h2>
             {isOwnProfile && (
               <button onClick={() => navigate('/sell')} className="text-sm text-blue-400 hover:text-blue-300 transition-colors">
@@ -146,7 +145,7 @@ export default function ProfilePage() {
 
           {loadingListings ? (
             <div className="flex justify-center py-10"><Spinner /></div>
-          ) : listings?.length === 0 ? (
+          ) : (!Array.isArray(listings) || listings.length === 0) ? (
             <div className="bg-white/5 border border-white/10 rounded-2xl p-16 text-center">
               <p className="text-5xl mb-4">🚗</p>
               <p className="font-medium text-gray-400">No listings yet</p>
@@ -159,7 +158,9 @@ export default function ProfilePage() {
             </div>
           ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-              {listings?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
+              {listings.map((l: any) => (
+                <CarCard key={l.id} listing={l} dark />
+              ))}
             </div>
           )}
         </div>

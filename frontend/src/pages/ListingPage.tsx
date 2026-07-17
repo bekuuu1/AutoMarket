@@ -8,7 +8,6 @@ import toast from 'react-hot-toast'
 import Spinner from '../components/common/Spinner'
 import { useTheme } from '../hooks/useTheme'
 
-
 export default function ListingPage() {
   const { slug }    = useParams<{ slug: string }>()
   const navigate    = useNavigate()
@@ -16,7 +15,7 @@ export default function ListingPage() {
   const [activePhoto, setActivePhoto] = useState(0)
   const [message, setMessage]         = useState('')
   const [sending, setSending]         = useState(false)
-   const { isDark, bg, text } = useTheme()
+  const { isDark, bg, text } = useTheme()
 
   const { data: listing, isLoading } = useQuery({
     queryKey: ['listing', slug],
@@ -30,8 +29,8 @@ export default function ListingPage() {
     setSending(true)
     try {
       await api.post('/messages', {
-        receiver_id: listing.seller_id,
-        listing_id:  listing.id,
+        receiver_id: listing?.seller_id,
+        listing_id:  listing?.id,
         content:     message,
       })
       toast.success('Message sent!')
@@ -46,7 +45,7 @@ export default function ListingPage() {
   async function handleDelete() {
     if (!confirm('Delete this listing?')) return
     try {
-      await listingsService.delete(listing.id)
+      await listingsService.delete(listing?.id)
       toast.success('Listing deleted')
       navigate('/')
     } catch {
@@ -67,7 +66,7 @@ export default function ListingPage() {
 
   const specs = [
     { label: 'Year',         value: listing.year },
-    { label: 'Mileage',      value: `${listing.mileage?.toLocaleString()} mi` },
+    { label: 'Mileage',      value: listing.mileage ? `${listing.mileage.toLocaleString()} mi` : null },
     { label: 'Fuel',         value: listing.fuel_type },
     { label: 'Transmission', value: listing.transmission },
     { label: 'Body',         value: listing.body_type },
@@ -77,17 +76,19 @@ export default function ListingPage() {
   ].filter(s => s.value)
 
   const isOwner = user?.id === listing.seller_id
+  const hasPhotos = Array.isArray(listing.photo_urls) && listing.photo_urls.length > 0
+  const photoArray = Array.isArray(listing.photo_urls) ? listing.photo_urls : []
 
   return (
-  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
 
       {/* Hero photo */}
       <div className="relative h-[40vh] md:h-[50vh] bg-gray-900 overflow-hidden">
-        {listing.photo_urls?.length > 0 ? (
+        {hasPhotos ? (
           <>
-            <img src={listing.photo_urls[activePhoto]} alt=""
+            <img src={photoArray[activePhoto]} alt=""
               className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-30" />
-            <img src={listing.photo_urls[activePhoto]} alt={listing.title}
+            <img src={photoArray[activePhoto]} alt={listing.title}
               className="relative z-10 w-full h-full object-contain" />
           </>
         ) : (
@@ -105,9 +106,9 @@ export default function ListingPage() {
       </div>
 
       {/* Thumbnails */}
-      {listing.photo_urls?.length > 1 && (
+      {photoArray.length > 1 && (
         <div className="flex gap-2 px-6 -mt-8 relative z-30 overflow-x-auto pb-2">
-          {listing.photo_urls.map((url: string, i: number) => (
+          {photoArray.map((url: string, i: number) => (
             <button key={i} onClick={() => setActivePhoto(i)}
               className={`flex-shrink-0 w-16 h-16 rounded-xl overflow-hidden border-2 transition-all ${
                 i === activePhoto ? 'border-blue-500' : 'border-white/10 hover:border-white/30'
@@ -130,7 +131,7 @@ export default function ListingPage() {
                 <h1 className="text-3xl font-bold text-white">{listing.title}</h1>
                 <p className="text-gray-500 text-sm mt-1">
                   {listing.city}{listing.city && listing.country ? ', ' : ''}{listing.country}
-                  {' · '}{listing.views} views
+                  {' · '}{listing.views ?? 0} views
                 </p>
               </div>
               <div className="text-right flex-shrink-0">
@@ -174,7 +175,7 @@ export default function ListingPage() {
                 value={message}
                 onChange={e => setMessage(e.target.value)}
                 rows={4}
-                placeholder={`Hi, I'm interested in your ${listing.year} ${listing.make} ${listing.model}. Is it still available?`}
+                placeholder={`Hi, I'm interested in your ${listing.year ?? ''} ${listing.make ?? ''} ${listing.model ?? ''}. Is it still available?`}
                 className="w-full px-3 py-2.5 bg-white/5 border border-white/10 rounded-xl text-white text-sm placeholder-gray-600 focus:outline-none focus:border-blue-500/50 resize-none"
               />
               <button onClick={sendMessage} disabled={sending || !message.trim()}
@@ -209,7 +210,7 @@ export default function ListingPage() {
             <div className="space-y-3">
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Listed</span>
-                <span className="text-gray-300">{new Date(listing.created_at).toLocaleDateString()}</span>
+                <span className="text-gray-300">{listing.created_at ? new Date(listing.created_at).toLocaleDateString() : ''}</span>
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Status</span>
@@ -217,7 +218,7 @@ export default function ListingPage() {
               </div>
               <div className="flex justify-between text-sm">
                 <span className="text-gray-500">Views</span>
-                <span className="text-gray-300">{listing.views}</span>
+                <span className="text-gray-300">{listing.views ?? 0}</span>
               </div>
             </div>
           </div>

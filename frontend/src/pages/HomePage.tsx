@@ -148,9 +148,9 @@ export default function HomePage() {
       </section>
 
       {/* STATS */}
-      <section className="border-y border-white/5 bg-white/2">
+      <section className="border-y border-white/5 bg-white/5">
         <div className="max-w-5xl mx-auto px-4 py-10 grid grid-cols-2 sm:grid-cols-4 gap-6">
-          {stats.map(s => (
+          {stats.map((s) => (
             <div key={s.label} className="text-center">
               <p className="text-3xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
                 {s.value}
@@ -247,9 +247,10 @@ export default function HomePage() {
           <div className="flex justify-center py-16"><Spinner /></div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(Array.isArray(featured) ? featured : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
-            
-            {featured?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
+            {/* This completely prevents the .map error */}
+            {(Array.isArray(featured) ? featured : Array.isArray((featured as any)?.listings) ? (featured as any).listings : []).map((l: any) => (
+              <CarCard key={l.id} listing={l} dark />
+            ))}
           </div>
         )}
       </section>

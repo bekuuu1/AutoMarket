@@ -373,13 +373,12 @@ export default function SearchPage() {
 
         {/* Results */}
         <div className="flex-1 min-w-0">
-          {(Array.isArray(data) ? data : [])?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
 
           {/* Header */}
           <div className="flex items-center justify-between mb-4">
             <div>
               <p className="text-white font-medium">
-                {isLoading ? 'Searching...' : <><span className="text-blue-400">{data?.length ?? 0}</span> results</>}
+                {isLoading ? 'Searching...' : <><span className="text-blue-400">{Array.isArray(data) ? data.length : 0}</span> results</>}
               </p>
               {activeCount > 0 && (
                 <div className="flex gap-2 flex-wrap mt-2">
@@ -408,7 +407,7 @@ export default function SearchPage() {
 
           {isLoading ? (
             <div className="flex justify-center py-20"><Spinner size="lg" /></div>
-          ) : data?.length === 0 ? (
+          ) : (!Array.isArray(data) || data.length === 0) ? (
             <div className="text-center py-20">
               <p className="text-5xl mb-4">🔍</p>
               <p className="text-white font-medium text-lg">No listings found</p>
@@ -419,18 +418,22 @@ export default function SearchPage() {
             </div>
           ) : (
             <div className={`grid grid-cols-2 lg:grid-cols-3 gap-4 ${isFetching ? 'opacity-60' : ''}`}>
-              {data?.map((l: any) => <CarCard key={l.id} listing={l} dark />)}
+              {/* Fully guarded map loop */}
+              {data.map((l: any) => (
+                <CarCard key={l.id} listing={l} dark />
+              ))}
             </div>
           )}
 
-          {(data?.length === 20 || page > 1) && (
+          {/* Pagination */}
+          {((Array.isArray(data) && data.length === 20) || page > 1) && (
             <div className="flex justify-center gap-3 mt-10">
               <button disabled={page === 1} onClick={() => setPage(p => p - 1)}
                 className="px-5 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-gray-400 disabled:opacity-30 hover:border-blue-500/40 hover:text-white transition-all">
                 ← Prev
               </button>
               <span className="px-5 py-2 text-sm text-gray-500">Page {page}</span>
-              <button disabled={data?.length < 20} onClick={() => setPage(p => p + 1)}
+              <button disabled={!Array.isArray(data) || data.length < 20} onClick={() => setPage(p => p + 1)}
                 className="px-5 py-2 bg-white/5 border border-white/10 rounded-xl text-sm text-gray-400 disabled:opacity-30 hover:border-blue-500/40 hover:text-white transition-all">
                 Next →
               </button>

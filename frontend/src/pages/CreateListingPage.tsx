@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useNavigate } from 'react-router-dom'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 import { useDropzone } from 'react-dropzone'
 import { listingsService } from '../services/listings'
 import toast from 'react-hot-toast'
@@ -11,7 +11,9 @@ const schema = z.object({
   title:        z.string().min(5, 'Title too short'),
   make:         z.string().min(1, 'Required'),
   model:        z.string().min(1, 'Required'),
-  year:         z.coerce.number().min(1900).max(new Date().getFullYear() + 1),
+  year:         z.coerce.number().min(1900).refine((val) => val <= new Date().getFullYear() + 1, {
+                  message: 'Invalid model year',
+                }),
   mileage:      z.coerce.number().min(0),
   price:        z.coerce.number().min(1, 'Required'),
   fuel_type:    z.string().optional(),
@@ -36,9 +38,18 @@ export default function CreateListingPage() {
     resolver: zodResolver(schema),
   })
 
+  // Cleanup preview memory leaks on unmount
+  useEffect(() => {
+    return () => {
+      previews.forEach(url => URL.revokeObjectURL(url))
+    }
+  }, [previews])
+
   const onDrop = useCallback((accepted: File[]) => {
-    setPhotos(p => [...p, ...accepted].slice(0, 20))
-    setPreviews(p => [...p, ...accepted.map(f => URL.createObjectURL(f))].slice(0, 20))
+    const allowed = accepted.filter(file => file.type.startsWith('image/'))
+    
+    setPhotos(p => [...p, ...allowed].slice(0, 20))
+    setPreviews(p => [...p, ...allowed.map(f => URL.createObjectURL(f))].slice(0, 20))
   }, [])
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
@@ -67,7 +78,7 @@ export default function CreateListingPage() {
       )
       const listing = await listingsService.create(cleaned)
       toast.success('Listing published!')
-      navigate(`/listing/${listing.slug}`)
+      navigate(`/listing/${listing?.slug}`)
     } catch (err: any) {
       toast.error(err.response?.data?.detail ?? 'Failed to create listing')
     } finally {
@@ -95,8 +106,10 @@ export default function CreateListingPage() {
     </div>
   )
 
+  const previewList = Array.isArray(previews) ? previews : []
+
   return (
-  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
       <div className="max-w-2xl mx-auto px-4 py-12">
 
         {/* Header */}
@@ -123,13 +136,15 @@ export default function CreateListingPage() {
               </p>
               <p className="text-gray-600 text-xs mt-1">JPG, PNG, WEBP up to 20 files</p>
             </div>
-            {previews.length > 0 && (
+            
+            {previewList.length > 0 && (
               <div className="flex gap-2 mt-3 flex-wrap">
-                {previews.map((src, i) => (
+                {previewList.map((src, i) => (
                   <div key={i} className="relative group">
                     <img src={src} alt="" className="w-20 h-20 object-cover rounded-xl border border-white/10" />
                     <button type="button"
                       onClick={() => {
+                        if (previews[i]) URL.revokeObjectURL(previews[i]) // Clear garbage collection references
                         setPhotos(p => p.filter((_, j) => j !== i))
                         setPreviews(p => p.filter((_, j) => j !== i))
                       }}

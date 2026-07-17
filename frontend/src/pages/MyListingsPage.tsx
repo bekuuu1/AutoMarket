@@ -7,7 +7,6 @@ import toast from 'react-hot-toast'
 import api from '../services/api'
 
 export default function MyListingsPage() {
-  const user = useNavigate()
   const navigate = useNavigate()
   const currentUser = useAuthStore(s => s.user)
   const qc = useQueryClient()
@@ -32,10 +31,13 @@ export default function MyListingsPage() {
     },
   })
 
-  const totalViews = listings?.reduce((sum: number, l: any) => sum + (l.views || 0), 0) ?? 0
+  // Safe Reduce
+  const totalViews = Array.isArray(listings)
+    ? listings.reduce((sum: number, l: any) => sum + (l.views || 0), 0)
+    : 0
 
   return (
-  <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-white transition-colors duration-300">
       <div className="max-w-5xl mx-auto px-4 py-8">
 
         {/* Header */}
@@ -55,7 +57,7 @@ export default function MyListingsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-8">
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
-            <p className="text-3xl font-bold text-white">{listings?.length ?? 0}</p>
+            <p className="text-3xl font-bold text-white">{Array.isArray(listings) ? listings.length : 0}</p>
             <p className="text-sm text-gray-500 mt-1">Active listings</p>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center">
@@ -63,18 +65,17 @@ export default function MyListingsPage() {
             <p className="text-sm text-gray-500 mt-1">Total views</p>
           </div>
           <div className="bg-white/5 border border-white/10 rounded-2xl p-5 text-center col-span-2 sm:col-span-1">
-            <p className="text-3xl font-bold text-white">{savedListings?.length ?? 0}</p>
+            <p className="text-3xl font-bold text-white">{Array.isArray(savedListings) ? savedListings.length : 0}</p>
             <p className="text-sm text-gray-500 mt-1">Saved cars</p>
           </div>
         </div>
 
         {/* My listings */}
         <div className="mb-10">
-          
           <h2 className="text-lg font-semibold text-white mb-4">Active listings</h2>
           {isLoading ? (
             <div className="flex justify-center py-10"><Spinner /></div>
-          ) : listings?.length === 0 ? (
+          ) : (!Array.isArray(listings) || listings.length === 0) ? (
             <div className="bg-white/5 border border-white/10 rounded-2xl p-12 text-center">
               <p className="text-4xl mb-3">🚗</p>
               <p className="text-gray-400">No listings yet</p>
@@ -87,9 +88,8 @@ export default function MyListingsPage() {
             </div>
           ) : (
             <div className="space-y-3">
-              {listings?.map((l: any) => (
+              {listings.map((l: any) => (
                 <div key={l.id} className="bg-white/5 border border-white/10 rounded-2xl p-4 flex gap-4 items-center hover:border-white/20 transition-all">
-
                   {/* Photo */}
                   <div className="w-20 h-16 rounded-xl overflow-hidden bg-gray-800 flex-shrink-0">
                     {l.photo_urls?.[0] ? (
@@ -144,13 +144,13 @@ export default function MyListingsPage() {
           <h2 className="text-lg font-semibold text-white mb-4">❤️ Saved cars</h2>
           {loadingSaved ? (
             <div className="flex justify-center py-10"><Spinner /></div>
-          ) : savedListings?.length === 0 ? (
+          ) : (!Array.isArray(savedListings) || savedListings.length === 0) ? (
             <div className="bg-white/5 border border-white/10 rounded-2xl p-8 text-center">
               <p className="text-gray-500 text-sm">No saved listings yet — tap 🤍 on any car to save it</p>
             </div>
           ) : (
             <div className="space-y-3">
-              {savedListings?.map((l: any) => (
+              {savedListings.map((l: any) => (
                 <div key={l.id}
                   onClick={() => navigate(`/listing/${l.slug}`)}
                   className="bg-white/5 border border-white/10 rounded-2xl p-4 flex gap-4 items-center hover:border-white/20 cursor-pointer transition-all"
