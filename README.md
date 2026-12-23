@@ -1,5 +1,3 @@
-````markdown
-
 # 🚗 AutoMarket
 
 ### A Modern Global Marketplace for Buying & Selling Cars
@@ -77,6 +75,7 @@ AutoMarket/
 ├── package.json
 ├── tsconfig.json
 └── README.md
+```
 
 ---
 
@@ -85,8 +84,7 @@ AutoMarket/
 Clone the repository
 
 ```bash
-git clone htt
-ps://github.com/bekuuu1/AutoMarket.git
+git clone https://github.com/bekuuu1/AutoMarket.git
 ```
 
 Navigate into the project
@@ -106,20 +104,6 @@ Run the development server
 ```bash
 npm run dev
 ```
-
----
-
-## 🌐 Live Demo
-
-> 🚧 Coming Soon
-
-The project is currently under active development and will be deployed soon.
-
----
-
-## 📸 Screenshots
-
-Coming Soon
 
 ---
 
@@ -224,7 +208,3 @@ Repository:
 
 https://github.com/bekuuu1/AutoMarket
 ---
-````
-
-
-```
